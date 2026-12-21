@@ -205,7 +205,10 @@ export function Scroll3DLanding() {
 
         {/* Section 1 Centered Uppercase Editorial Typography & Pill CTA */}
         <motion.div
-          className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center px-6 text-center"
+          className={cn(
+            "pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center px-6 text-center",
+            percent >= 38 && "hidden"
+          )}
           style={{ y: tajTextY, opacity: tajTextOpacity }}
         >
           <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#FFB703]/40 bg-[#060911]/70 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.24em] text-[#FFB703] backdrop-blur-md">
@@ -224,7 +227,7 @@ export function Scroll3DLanding() {
           <div className="pointer-events-auto mt-7">
             <Link
               href="/destinations/agra"
-              className="inline-flex items-center gap-2 rounded-full bg-[#0B132B]/90 px-7 py-3 text-[11px] font-bold uppercase tracking-[0.2em] text-white ring-1 ring-[#FFB703]/50 backdrop-blur-md transition-all hover:-translate-y-0.5 hover:bg-[#FF6B00] hover:text-[#0B132B]"
+              className="inline-flex items-center gap-2 rounded-full bg-[#0B1F3A]/90 px-7 py-3 text-[11px] font-bold uppercase tracking-[0.2em] text-white ring-1 ring-[#FFB703]/50 backdrop-blur-md transition-all hover:-translate-y-0.5 hover:bg-[#FFB703] hover:text-[#060B14]"
             >
               <span>Explore Agra</span>
               <ArrowRight className="h-3.5 w-3.5" />
@@ -236,7 +239,10 @@ export function Scroll3DLanding() {
         {/* LAYER 2 (SECTION 2): REAL KASHMIR HIMALAYAS + CYAN MIST */}
         {/* ===================================================== */}
         <motion.div
-          className="absolute inset-0 z-10 overflow-hidden bg-[#060B14]"
+          className={cn(
+            "absolute inset-0 z-10 overflow-hidden bg-[#060B14]",
+            percent < 42 && "pointer-events-none"
+          )}
           style={{ opacity: kashmirOpacity }}
         >
           {/* Background Snow-Capped Kashmir Himalayas & Dal Lake */}

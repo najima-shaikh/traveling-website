@@ -9,6 +9,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 const NAV_LINKS = [
+  { href: "/", label: "Home" },
   { href: "/destinations", label: "Destinations" },
   { href: "/packages", label: "Tour Packages" },
   { href: "/articles", label: "Stories" },
@@ -77,7 +78,9 @@ export function Navbar() {
         <nav className="hidden items-center gap-8 lg:flex" aria-label="Primary">
           {NAV_LINKS.map((link) => {
             const active =
-              !link.href.startsWith("/#") && pathname?.startsWith(link.href);
+              link.href === "/"
+                ? pathname === "/"
+                : !link.href.startsWith("/#") && pathname?.startsWith(link.href);
             return (
               <Link
                 key={link.href}
