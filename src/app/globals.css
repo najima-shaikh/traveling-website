@@ -1,26 +1,114 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Vibrant Explore India Logo Palette */
+  --background: #fffdf8;
+  --foreground: #0b1f3a;
+  --forest: #138808;
+  --forest-light: #16a34a;
+  --sky: #0096c7;
+  --sky-soft: #48cae4;
+  --beige: #fff8ee;
+  --beige-dark: #ffefd6;
+  --sunset: #ff6b00;
+  --sunset-soft: #ffb703;
+  --navy: #0b1f3a;
+  --navy-light: #132e53;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-forest: var(--forest);
+  --color-forest-light: var(--forest-light);
+  --color-sky: var(--sky);
+  --color-sky-soft: var(--sky-soft);
+  --color-beige: var(--beige);
+  --color-beige-dark: var(--beige-dark);
+  --color-sunset: var(--sunset);
+  --color-sunset-soft: var(--sunset-soft);
+  --color-navy: var(--navy);
+  --color-navy-light: var(--navy-light);
+  --font-display: var(--font-cormorant);
+  --font-sans: var(--font-jakarta);
+  --font-mono: var(--font-jetbrains);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: auto;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--background);
+  color: var(--navy);
+  font-family: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: var(--font-cormorant), Georgia, serif;
+}
+
+::selection {
+  background-color: rgba(255, 107, 0, 0.24);
+  color: #0b1f3a;
+}
+
+/* Vibrant custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #fff3e0;
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #ff6b00, #138808);
+  border-radius: 9999px;
+}
+
+/* Accessibility: respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@keyframes snowfall {
+  0% {
+    transform: translateY(-10vh) translateX(0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.9;
+  }
+  85% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(105vh) translateX(24px);
+    opacity: 0;
+  }
+}
+
+@keyframes floatSlow {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 6s ease-in-out infinite;
 }
