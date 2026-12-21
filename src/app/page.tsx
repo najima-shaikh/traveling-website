@@ -1,36 +1,13 @@
-import dynamic from "next/dynamic";
 import { getDestinations, getTourPackages } from "@/lib/queries/public";
+import { Scroll3DLanding } from "@/components/home/Scroll3DLanding";
+import { DestinationJourney } from "@/components/home/DestinationJourney";
 import { PopularDestinations } from "@/components/home/PopularDestinations";
 import { FeaturedExperiences } from "@/components/home/FeaturedExperiences";
 import { WhyTravelWithUs } from "@/components/home/WhyTravelWithUs";
 import { PopularPackages } from "@/components/home/PopularPackages";
+import { InteractiveItinerarySection } from "@/components/home/InteractiveItinerarySection";
 import { TestimonialsSection } from "@/components/home/TestimonialsSection";
 import { TravelInquiryCTA } from "@/components/home/TravelInquiryCTA";
-
-// Dynamically import heavy Three.js / GSAP client sections for optimal initial load
-const Scroll3DLanding = dynamic(
-  () =>
-    import("@/components/home/Scroll3DLanding").then(
-      (mod) => mod.Scroll3DLanding
-    ),
-  { ssr: true }
-);
-
-const DestinationJourney = dynamic(
-  () =>
-    import("@/components/home/DestinationJourney").then(
-      (mod) => mod.DestinationJourney
-    ),
-  { ssr: true }
-);
-
-const InteractiveItinerarySection = dynamic(
-  () =>
-    import("@/components/home/InteractiveItinerarySection").then(
-      (mod) => mod.InteractiveItinerarySection
-    ),
-  { ssr: true }
-);
 
 export default async function HomePage() {
   const [destinations, packages] = await Promise.all([
