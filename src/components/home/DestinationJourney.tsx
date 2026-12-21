@@ -20,6 +20,7 @@ export function DestinationJourney({ destinations }: DestinationJourneyProps) {
   const containerRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const routePathRef = useRef<SVGPathElement>(null);
+  const lastIdxRef = useRef(0);
   const [activeIndex, setActiveIndex] = useState(0);
 
   const activeDest = destinations[activeIndex] ?? destinations[0];
@@ -37,6 +38,12 @@ export function DestinationJourney({ destinations }: DestinationJourneyProps) {
       if (!track) return;
 
       const totalWidth = track.scrollWidth - window.innerWidth;
+      const routeLen = routePathRef.current
+        ? routePathRef.current.getTotalLength()
+        : 0;
+      if (routePathRef.current && routeLen > 0) {
+        routePathRef.current.style.strokeDasharray = `${routeLen}`;
+      }
 
       const tween = gsap.to(track, {
         x: -totalWidth,
@@ -44,7 +51,7 @@ export function DestinationJourney({ destinations }: DestinationJourneyProps) {
         scrollTrigger: {
           trigger: containerRef.current,
           pin: true,
-          scrub: 1,
+          scrub: true,
           end: () => `+=${Math.max(totalWidth, 1200)}`,
           invalidateOnRefresh: true,
           onUpdate: (self) => {
@@ -52,12 +59,13 @@ export function DestinationJourney({ destinations }: DestinationJourneyProps) {
               destinations.length - 1,
               Math.max(0, Math.round(self.progress * (destinations.length - 1)))
             );
-            setActiveIndex(idx);
+            if (lastIdxRef.current !== idx) {
+              lastIdxRef.current = idx;
+              setActiveIndex(idx);
+            }
 
-            if (routePathRef.current) {
-              const len = routePathRef.current.getTotalLength();
-              routePathRef.current.style.strokeDasharray = `${len}`;
-              routePathRef.current.style.strokeDashoffset = `${len * (1 - self.progress)}`;
+            if (routePathRef.current && routeLen > 0) {
+              routePathRef.current.style.strokeDashoffset = `${routeLen * (1 - self.progress)}`;
             }
           },
         },
@@ -145,7 +153,7 @@ export function DestinationJourney({ destinations }: DestinationJourneyProps) {
       {/* Desktop Horizontal Scroll Track */}
       <div
         ref={trackRef}
-        className="hidden lg:flex lg:items-stretch lg:gap-10 lg:px-10 lg:pb-16"
+        className="hidden will-change-transform lg:flex lg:items-stretch lg:gap-10 lg:px-10 lg:pb-16"
       >
         {destinations.map((dest, idx) => {
           const isCurrent = idx === activeIndex;
@@ -153,10 +161,10 @@ export function DestinationJourney({ destinations }: DestinationJourneyProps) {
             <article
               key={dest.slug}
               className={cn(
-                "group relative flex w-[72vw] max-w-[900px] shrink-0 flex-col overflow-hidden rounded-3xl border bg-white/85 backdrop-blur-sm transition-all duration-500",
+                "group relative flex w-[72vw] max-w-[900px] shrink-0 flex-col overflow-hidden rounded-3xl border bg-white/95 transition-all duration-300",
                 isCurrent
-                  ? "border-[#0F1D2C]/20 shadow-2xl scale-[1.01]"
-                  : "border-[#0F1D2C]/10 opacity-85"
+                  ? "border-[#0F1D2C]/20 shadow-xl scale-[1.01]"
+                  : "border-[#0F1D2C]/10 opacity-90"
               )}
             >
               <div className="grid h-full grid-cols-12">

@@ -7,7 +7,6 @@ import {
   motion,
   useMotionValueEvent,
   useScroll,
-  useSpring,
   useTransform,
 } from "framer-motion";
 import {
@@ -89,44 +88,50 @@ const CHAPTERS: Record<"agra" | "kashmir", ChapterData> = {
 
 export function Scroll3DLanding() {
   const sectionRef = useRef<HTMLElement>(null);
-  const [percent, setPercent] = useState(0);
+  const percentTextRef = useRef<HTMLSpanElement>(null);
+  const [isKashmirPhase, setIsKashmirPhase] = useState(false);
+  const [isTajHidden, setIsTajHidden] = useState(false);
   const [showCards, setShowCards] = useState(false);
   const [selectedCardKey, setSelectedCardKey] = useState<"agra" | "kashmir">(
     "kashmir"
   );
 
-  // 1:1 Scrub-linked scroll progress with smooth inertia (Wix Studio Parallax feel)
+  // Direct 1:1 scroll-linked progress (Lenis already provides smooth inertia)
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ["start start", "end end"],
   });
 
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 95,
-    damping: 26,
-    mass: 0.45,
-  });
+  useMotionValueEvent(scrollYProgress, "change", (v) => {
+    const pct = Math.round(v * 100);
+    if (percentTextRef.current && pct < 78) {
+      percentTextRef.current.textContent = `Scroll · ${pct}%`;
+    }
+    const nextTajHidden = pct >= 38;
+    const nextKashmirPhase = pct >= 42;
+    const nextShowCards = v >= 0.78;
 
-  useMotionValueEvent(smoothProgress, "change", (v) => {
-    setPercent(Math.round(v * 100));
-    setShowCards(v >= 0.78);
+    setIsTajHidden((prev) => (prev === nextTajHidden ? prev : nextTajHidden));
+    setIsKashmirPhase((prev) =>
+      prev === nextKashmirPhase ? prev : nextKashmirPhase
+    );
+    setShowCards((prev) => (prev === nextShowCards ? prev : nextShowCards));
   });
 
   // =========================================================
   // SECTION 1: AGRA / TAJ MAHAL (0.00 -> 0.45) — Warm Amber Glow
   // =========================================================
-  const tajBgY = useTransform(smoothProgress, [0, 0.45], ["0%", "-12%"]);
-  const tajBgScale = useTransform(smoothProgress, [0, 0.45], [1, 1.18]);
-  const tajTextY = useTransform(smoothProgress, [0, 0.36], ["0%", "-42%"]);
-  const tajTextOpacity = useTransform(smoothProgress, [0, 0.28, 0.4], [1, 1, 0]);
-  const tajForegroundY = useTransform(smoothProgress, [0, 0.45], ["0%", "-28%"]);
+  const tajBgY = useTransform(scrollYProgress, [0, 0.45], ["0%", "-12%"]);
+  const tajBgScale = useTransform(scrollYProgress, [0, 0.45], [1, 1.16]);
+  const tajTextY = useTransform(scrollYProgress, [0, 0.36], ["0%", "-40%"]);
+  const tajTextOpacity = useTransform(scrollYProgress, [0, 0.28, 0.4], [1, 1, 0]);
+  const tajForegroundY = useTransform(scrollYProgress, [0, 0.45], ["0%", "-26%"]);
 
   // =========================================================
-  // ORGANIC SILHOUETTE CURTAIN WIPE (0.24 -> 0.62)
-  // Dark jagged Himalayan/Rock ridge rises from bottom, bridges scenes, clears upward!
+  // ORGANIC SILHOUETTE CURTAIN WIPE (0.20 -> 0.68)
   // =========================================================
   const curtainY = useTransform(
-    smoothProgress,
+    scrollYProgress,
     [0.2, 0.44, 0.68],
     ["105%", "0%", "-115%"]
   );
@@ -134,18 +139,17 @@ export function Scroll3DLanding() {
   // =========================================================
   // SECTION 2: KASHMIR HIMALAYAS (0.42 -> 1.00) — Cool Volumetric Cyan
   // =========================================================
-  const kashmirOpacity = useTransform(smoothProgress, [0.38, 0.46], [0, 1]);
-  const kashmirBgY = useTransform(smoothProgress, [0.42, 1], ["8%", "-8%"]);
-  const kashmirBgScale = useTransform(smoothProgress, [0.42, 1], [1.08, 1.24]);
-  const kashmirTextY = useTransform(smoothProgress, [0.44, 0.78], ["28%", "-18%"]);
+  const kashmirOpacity = useTransform(scrollYProgress, [0.38, 0.46], [0, 1]);
+  const kashmirBgY = useTransform(scrollYProgress, [0.42, 1], ["8%", "-8%"]);
+  const kashmirBgScale = useTransform(scrollYProgress, [0.42, 1], [1.08, 1.22]);
+  const kashmirTextY = useTransform(scrollYProgress, [0.44, 0.78], ["26%", "-16%"]);
   const kashmirTextOpacity = useTransform(
-    smoothProgress,
+    scrollYProgress,
     [0.44, 0.54, 0.74, 0.82],
     [0, 1, 1, 0]
   );
-  // Foreground Himalayan rock boulders on left & right rise faster (1.4x depth)
   const kashmirBouldersY = useTransform(
-    smoothProgress,
+    scrollYProgress,
     [0.42, 0.82],
     ["45%", "0%"]
   );
@@ -156,7 +160,7 @@ export function Scroll3DLanding() {
     <section
       ref={sectionRef}
       id="bus-journey-3d"
-      className="relative h-[420vh] w-full bg-[#060911]"
+      className="relative h-[340vh] w-full bg-[#060911]"
     >
       {/* Sticky Full-Screen 4-Layer Parallax Diorama */}
       <div className="sticky top-0 h-[100svh] w-full overflow-hidden">
@@ -168,7 +172,7 @@ export function Scroll3DLanding() {
           style={{ y: tajBgY, scale: tajBgScale }}
         >
           <Image
-            src="https://images.unsplash.com/photo-1564507592333-c60657eea523?auto=format&fit=crop&w=2000&q=90"
+            src="https://images.unsplash.com/photo-1564507592333-c60657eea523?auto=format&fit=crop&w=1400&q=80"
             alt="Taj Mahal, Agra — India's iconic marble wonder at golden sunrise"
             fill
             priority
@@ -207,7 +211,7 @@ export function Scroll3DLanding() {
         <motion.div
           className={cn(
             "pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center px-6 text-center",
-            percent >= 38 && "hidden"
+            isTajHidden && "hidden"
           )}
           style={{ y: tajTextY, opacity: tajTextOpacity }}
         >
@@ -241,7 +245,7 @@ export function Scroll3DLanding() {
         <motion.div
           className={cn(
             "absolute inset-0 z-10 overflow-hidden bg-[#060B14]",
-            percent < 42 && "pointer-events-none"
+            !isKashmirPhase && "pointer-events-none"
           )}
           style={{ opacity: kashmirOpacity }}
         >
@@ -251,7 +255,7 @@ export function Scroll3DLanding() {
             style={{ y: kashmirBgY, scale: kashmirBgScale }}
           >
             <Image
-              src="https://images.unsplash.com/photo-1595815771614-ade9d652a65d?auto=format&fit=crop&w=2000&q=90"
+              src="https://images.unsplash.com/photo-1595815771614-ade9d652a65d?auto=format&fit=crop&w=1400&q=80"
               alt="Snow-capped Kashmir Himalayas and Dal Lake — India's crown jewel"
               fill
               sizes="100vw"
@@ -352,11 +356,11 @@ export function Scroll3DLanding() {
         </motion.div>
 
         {/* Minimal Top-Right Scroll Indicator */}
-        <div className="pointer-events-none absolute top-5 right-5 z-40 sm:top-7 sm:right-8">
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-[#060911]/80 px-4 py-2 text-[11px] font-bold uppercase tracking-wider text-white shadow-lg backdrop-blur-md">
+        <div className="pointer-events-none absolute top-20 right-5 z-40 sm:top-22 sm:right-8">
+          <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-[#060911]/80 px-4 py-2 text-[11px] font-bold uppercase tracking-wider text-white shadow-lg">
             <ArrowDown className="h-3.5 w-3.5 animate-bounce text-[#FFB703]" />
-            <span>
-              {showCards ? "Specialities Ready · Scroll" : `Scroll · ${percent}%`}
+            <span ref={percentTextRef}>
+              {showCards ? "Specialities Ready · Scroll" : "Scroll · 0%"}
             </span>
           </div>
         </div>
