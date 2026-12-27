@@ -7,22 +7,56 @@ import { usePathname } from "next/navigation";
 import { Compass, Menu, X } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { cn } from "@/lib/utils";
+import { createClient } from "@/lib/supabase/client";
 
-const NAV_LINKS = [
+const BASE_NAV_LINKS = [
   { href: "/destinations", label: "Destinations" },
   { href: "/packages", label: "Tour Packages" },
   { href: "/articles", label: "Stories" },
   { href: "/#itinerary", label: "Itineraries" },
   { href: "/contact", label: "Contact" },
-  { href: "/customer/login", label: "Customer Login" },
 ];
 
 export function Navbar() {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [customerSignedIn, setCustomerSignedIn] = useState(false);
 
   const isAdminRoute = pathname?.startsWith("/admin");
+
+  useEffect(() => {
+    if (
+      !process.env.NEXT_PUBLIC_SUPABASE_URL ||
+      !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+    ) {
+      return;
+    }
+
+    const supabase = createClient();
+    let active = true;
+
+    const refreshUser = async () => {
+      const { data, error } = await supabase.auth.getUser();
+      if (active) {
+        setCustomerSignedIn(!error && Boolean(data.user));
+      }
+    };
+
+    void refreshUser();
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (active) {
+        setCustomerSignedIn(Boolean(session?.user));
+      }
+    });
+
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
+  }, [pathname]);
 
   useEffect(() => {
     const onScroll = () => {
@@ -36,6 +70,14 @@ export function Navbar() {
   if (isAdminRoute) {
     return null;
   }
+
+  const navLinks = [
+    ...BASE_NAV_LINKS,
+    {
+      href: customerSignedIn ? "/customer" : "/customer/login",
+      label: customerSignedIn ? "My Account" : "Customer Login",
+    },
+  ];
 
   return (
     <header
@@ -76,7 +118,7 @@ export function Navbar() {
         </Link>
 
         <nav className="hidden items-center gap-8 lg:flex" aria-label="Primary">
-          {NAV_LINKS.map((link) => {
+          {navLinks.map((link) => {
             const active =
               !link.href.startsWith("/#") && pathname?.startsWith(link.href);
             return (
@@ -125,7 +167,7 @@ export function Navbar() {
             className="border-b border-[#0B1F3A]/10 bg-white px-6 pb-6 pt-4 lg:hidden"
           >
             <nav className="flex flex-col gap-4">
-              {NAV_LINKS.map((link) => (
+              {navLinks.map((link) => (
                 <Link
                   key={link.href}
                   href={link.href}
