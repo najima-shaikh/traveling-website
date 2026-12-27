@@ -3,6 +3,9 @@ import { redirect } from "next/navigation";
 import { requireAdminSession } from "@/lib/actions/admin";
 import { AdminDashboardClient } from "@/components/admin/AdminDashboardClient";
 import type { Inquiry, Quotation } from "@/types";
+import { connection } from "next/server";
+
+export const instant = false;
 
 async function AdminDashboardContent() {
   const { error, supabase, user, profile } = await requireAdminSession();
@@ -31,7 +34,8 @@ async function AdminDashboardContent() {
   );
 }
 
-export default function AdminPage() {
+export default async function AdminPage() {
+  await connection();
   return (
     <Suspense
       fallback={
