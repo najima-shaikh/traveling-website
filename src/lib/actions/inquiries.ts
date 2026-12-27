@@ -71,7 +71,12 @@ export async function submitInquiryAction(
     };
   }
 
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
   const { error } = await supabase.from("inquiries").insert({
+    user_id: user?.id ?? null,
     full_name: parsed.data.full_name,
     email: parsed.data.email,
     phone: parsed.data.phone,

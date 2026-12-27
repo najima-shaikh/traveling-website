@@ -14,6 +14,7 @@ const NAV_LINKS = [
   { href: "/articles", label: "Stories" },
   { href: "/#itinerary", label: "Itineraries" },
   { href: "/contact", label: "Contact" },
+  { href: "/customer/login", label: "Customer Login" },
 ];
 
 export function Navbar() {

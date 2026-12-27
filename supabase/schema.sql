@@ -82,6 +82,7 @@ create index if not exists idx_tour_packages_active_featured on public.tour_pack
 -- ==========================================
 create table if not exists public.inquiries (
   id uuid primary key default gen_random_uuid(),
+  user_id uuid references auth.users(id) on delete set null,
   full_name text not null,
   email text not null,
   phone text not null,
@@ -102,6 +103,7 @@ create table if not exists public.inquiries (
 create index if not exists idx_inquiries_status on public.inquiries(status);
 create index if not exists idx_inquiries_created_at on public.inquiries(created_at desc);
 create index if not exists idx_inquiries_destination on public.inquiries(preferred_destination);
+create index if not exists idx_inquiries_user_id on public.inquiries(user_id);
 
 -- ==========================================
 -- 5. QUOTATIONS
@@ -268,6 +270,13 @@ create policy "Anyone can submit a pending inquiry"
 create policy "Admins can view inquiries"
   on public.inquiries for select
   using (public.is_admin());
+
+create policy "Customers can view own inquiries"
+  on public.inquiries for select
+  using (
+    user_id = auth.uid()
+    or email = coalesce(auth.jwt()->>'email', '')
+  );
 
 create policy "Admins can update inquiries"
   on public.inquiries for update
