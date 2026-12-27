@@ -24,7 +24,7 @@ export default function CustomerSignupPage() {
     <div className="flex min-h-screen items-center justify-center bg-[#0F1D2C] px-6 py-28">
       <div className="w-full max-w-md rounded-3xl bg-[#F6F0E6] p-8 shadow-2xl sm:p-10">
         <h1 className="font-display text-3xl font-semibold text-[#0F1D2C]">Create Customer Account</h1>
-        <p className="mt-2 text-sm text-[#0F1D2C]/70">Use the same email you entered in your travel inquiry.</p>
+        <p className="mt-2 text-sm text-[#0F1D2C]/70">Use the same email you entered in your travel inquiry. No email verification step is required.</p>
         <form action={handleSubmit} className="mt-7 space-y-5">
           <input name="full_name" required placeholder="Full name" className="w-full rounded-xl border border-[#0F1D2C]/15 bg-white px-4 py-3 text-sm" />
           <input name="email" type="email" required placeholder="Email address" className="w-full rounded-xl border border-[#0F1D2C]/15 bg-white px-4 py-3 text-sm" />
