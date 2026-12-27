@@ -184,10 +184,17 @@ export async function saveQuotationAction(input: {
 
   let emailNotice = "";
   if (input.sendEmail) {
-    await supabase
+    const { error: statusError } = await supabase
       .from("inquiries")
       .update({ status: "Quotation Sent" })
-      .eq("id", input.inquiryId);
+      .eq("id", input.inquiryId)
+      .in("status", ["Pending", "Contacted"]);
+    if (statusError) {
+      return {
+        success: false,
+        error: `Quotation was saved, but inquiry status could not be updated: ${statusError.message}`,
+      };
+    }
 
     const resendKey = process.env.RESEND_API_KEY;
     if (resendKey && !resendKey.includes("your_resend")) {
